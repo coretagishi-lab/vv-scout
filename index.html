@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Vぶい スカウト管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#F6F3EE;--surface:#fff;--ink:#22202B;--muted:#6F6A7C;--line:#E4DFD6;--chip:#EFEAE2;--main:#3A6FD8;--on:#fff;--good:#177A53;--warn:#B4472F;--f:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14131A;--surface:#1E1C26;--ink:#EEEAF4;--muted:#A39DB2;--line:#302D3B;--chip:#2A2734;--main:#7FA6F2;--on:#14131A;--good:#46C891;--warn:#F07C63;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-text-size-adjust:100%}
+body{padding:0 16px 60px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.ttl{display:flex;align-items:center;gap:10px}
+h1{font-size:20px;font-weight:900;margin:0;flex:1}
+h2{font-size:18px;font-weight:900;margin:0;overflow-wrap:anywhere}
+h3{font-size:14px;font-weight:700;margin:20px 0 8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:700;font-size:14px}
+.btn.main{background:var(--main);border-color:var(--main);color:var(--on)}
+.btn.on{border-color:var(--main);color:var(--main);box-shadow:inset 0 0 0 1px var(--main)}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;min-height:38px;font-weight:700;font-size:13px}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs small{margin-left:5px;font-weight:500;font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.find input{grid-column:1/-1}
+.in{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px;min-height:42px;font-size:16px}
+@media(min-width:720px){.find{grid-template-columns:2fr 1fr 1fr}.find input{grid-column:auto}.in{font-size:14px}}
+.count{color:var(--muted);font-size:13px;margin:12px 0 8px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 14px}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--chip)}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--chip);grid-row:span 2}
+.nm{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--muted);font-size:12.5px;grid-column:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{color:var(--muted);font-size:12.5px;text-align:right}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--chip);justify-self:end;white-space:nowrap}
+.st.reg,.st.obs,.st.vv{color:var(--good)}
+.st.contact,.st.reply{color:var(--main)}
+.late{color:var(--warn);font-weight:700}
+.more{display:block;margin:14px auto}
+.empty{color:var(--muted);text-align:center;padding:36px 16px;margin:0;line-height:1.7}
+dialog{border:0;border-radius:16px;background:var(--surface);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:88vh;padding:20px;overflow:auto}
+dialog::backdrop{background:rgba(20,19,26,.55)}
+.dh{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.dh .av{width:52px;height:52px;grid-row:auto}
+.bs{display:flex;flex-wrap:wrap;gap:8px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:14px;margin:16px 0}
+.facts dt{color:var(--muted)}.facts dd{margin:0}
+a{color:var(--main)}
+textarea.in{min-height:76px;resize:vertical}
+.note{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.note small{display:block;color:var(--muted);font-size:12px}
+.hint{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0}
+.mg{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.mg div{flex:1;min-width:0;overflow-wrap:anywhere}.mg small{display:block;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
+#gate{max-width:420px;margin:90px auto;text-align:center;line-height:1.8}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;font-weight:700;z-index:20;max-width:calc(100vw - 32px)}
+@media(max-width:480px){h1{font-size:16px;white-space:nowrap}.ttl .btn{padding:8px 10px;font-size:13px}.meta{white-space:normal}}
+</style>
+</head>
+<body>
+<div id="gate"><p>読み込み中…</p></div>
+<div id="app" class="wrap" hidden>
+  <header class="top">
+    <div class="ttl"><h1>Vぶい スカウト管理</h1><button class="btn" id="bMgr">マネージャー</button><button class="btn" id="bOut">ログアウト</button></div>
+    <nav class="tabs" id="tabs" aria-label="段階"></nav>
+    <div class="find">
+      <input class="in" id="q" type="search" placeholder="名前で探す" aria-label="名前で探す">
+      <select class="in" id="fm" aria-label="担当"></select>
+      <select class="in" id="so" aria-label="並び順"><option value="debut">デビューが新しい順</option><option value="subs">登録者が多い順</option><option value="old">動きが古い順</option></select>
+    </div>
+  </header>
+  <p class="count" id="count"></p>
+  <div class="list" id="list"></div>
+  <button class="btn more" id="more" hidden>もっと見る</button>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(() => {
+const SB_URL = "https://sgmzyhvhwbqyudayboes.supabase.co", SB_KEY = "sb_publishable_igtK18JrLPQCoKbF0U03Gg_o8fKrApc";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (n) => (n == null ? "非公開" : Number(n).toLocaleString("ja-JP") + "人");
+const ymd = (t) => (t ? new Date(t).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric" }) : "まだ");
+const ymdhm = (t) => new Date(t).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const web = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+const xUrl = (x) => (!x ? "" : web(x) || "https://x.com/" + encodeURIComponent(String(x).replace(/^@/, "")));
+// 手で切り替える段階（cand〜no）と、自動で決まる段階（reg〜vv）
+const NAMES = { none: "担当なし", cand: "候補", contact: "声かけ中", reply: "返事あり", no: "見送り", reg: "本人登録", obs: "OBS連携", vv: "Vぶいで配信" };
+const MANUAL = ["cand", "contact", "reply", "no"];
+const TABS = ["all", "mine", "late", "none", "cand", "contact", "reply", "reg", "obs", "vv", "no"];
+const TAB_NAMES = { ...NAMES, all: "全員", mine: "自分の担当", late: "期限切れ" };
+const stageOf = (r) => (r.vv_n > 0 ? "vv" : r.obs_at ? "obs" : r.reg_at ? "reg" : r.mgr ? r.stage : "none");
+const ERR = { not_manager: "このアカウントは、マネージャーに登録されていません。", taken: "ほかのマネージャーが担当しています。", not_admin: "この操作は運営だけができます。", no_manager: "そのマネージャーは今使えません。", not_yours: "自分の担当ではありません。", bad_input: "メールアドレスと名前を確かめてください。", self: "自分の権限は外せません。", empty: "メモを書いてから押してください。" };
+const errText = (e) => ERR[Object.keys(ERR).find((k) => new RegExp("\\b" + k + "\\b").test(e?.message || ""))] || "うまくいきませんでした。通信を確かめて、もう一度押してください。";
+let sb = null, DATA = null, tab = "all", limit = 60, started = false, tt;
+
+async function call(fn, args) {
+  if (window.SCOUT_DEMO) return window.SCOUT_DEMO(fn, args);
+  const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data;
+}
+function toast(m) { const t = $("#toast"); t.textContent = m; ($("#dlg").open ? $("#dlg") : document.body).append(t); t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3200); }
+const mgrName = (e) => (e ? DATA.managers.find((m) => m.email === e)?.name || e : "");
+const inTab = (r, t) => (t === "all" ? true : t === "mine" ? r.mgr === DATA.me.email : t === "late" ? r.expired : stageOf(r) === t);
+
+function render() {
+  $("#tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" class="${tab === t ? "on" : ""}" aria-pressed="${tab === t}">${TAB_NAMES[t]}<small>${DATA.rows.filter((r) => inTab(r, t)).length.toLocaleString("ja-JP")}</small></button>`).join("");
+  const q = $("#q").value.trim().toLowerCase(), m = $("#fm").value, so = $("#so").value;
+  const rows = DATA.rows.filter((r) => inTab(r, tab) && (!m || r.mgr === m) && (!q || `${r.title} ${r.handle || ""}`.toLowerCase().includes(q)));
+  const time = (v) => (v ? Date.parse(v) : 0);
+  rows.sort(so === "subs" ? (a, b) => (b.subs ?? -1) - (a.subs ?? -1) : so === "old" ? (a, b) => (time(a.stage_at) || Infinity) - (time(b.stage_at) || Infinity) || 0 : (a, b) => time(b.debut) - time(a.debut));
+  $("#count").textContent = `${rows.length.toLocaleString("ja-JP")}人`;
+  $("#list").innerHTML = rows.slice(0, limit).map((r) => { const s = stageOf(r);
+    return `<button class="row" data-id="${esc(r.id)}"><img class="av" src="${esc(web(r.icon))}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="nm">${esc(r.title)}</span><span class="st ${s}">${NAMES[s]}</span><span class="meta">登録者 ${nf(r.subs)}・初配信 ${ymd(r.debut)}${r.notes ? `・メモ ${r.notes}` : ""}</span><span class="who">${r.expired ? `<span class="late">期限切れ</span> ` : ""}${esc(mgrName(r.mgr))}</span></button>`; }).join("") || `<p class="empty">当てはまるVtuberさんはいません。</p>`;
+  $("#more").hidden = rows.length <= limit;
+}
+function fillManagers() {
+  const v = $("#fm").value;
+  $("#fm").innerHTML = `<option value="">担当：全員</option>` + DATA.managers.map((m) => `<option value="${esc(m.email)}">${esc(m.name)}</option>`).join(""); $("#fm").value = v;
+}
+async function reload() { DATA = await call("scout_list"); DATA.rows = DATA.rows || []; DATA.managers = DATA.managers || []; fillManagers(); render(); }
+
+let openId = null;
+async function openRow(id, keep) {
+  const r = DATA.rows.find((x) => x.id === id); if (!r) return; openId = id;
+  const me = DATA.me, s = stageOf(r), mine = r.mgr === me.email, free = !r.mgr || mine || r.expired || me.admin, auto = !!r.reg_at;
+  document.body.append($("#toast")); // 窓の中身を書きかえるときに、お知らせが消えないように
+  const draft = keep ? $("#nb")?.value || "" : "";
+  $("#dlg").innerHTML = `<div class="dh"><img class="av" src="${esc(web(r.icon))}" alt="" referrerpolicy="no-referrer"><h2>${esc(r.title)}</h2><button class="btn" data-close>閉じる</button></div>
+    <dl class="facts"><dt>いまの段階</dt><dd>${NAMES[s]}</dd><dt>担当</dt><dd>${esc(mgrName(r.mgr)) || "なし"}${r.expired ? ` <span class="late">14日動きがありません</span>` : ""}</dd><dt>登録者</dt><dd>${nf(r.subs)}</dd><dt>初配信</dt><dd>${ymd(r.debut)}</dd><dt>本人登録</dt><dd>${ymd(r.reg_at)}</dd><dt>Vぶいで配信</dt><dd>${r.vv_n || 0}回${r.vv_last ? `（最後 ${ymd(r.vv_last)}）` : ""}</dd></dl>
+    <div class="bs"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/channel/${encodeURIComponent(r.id)}">YouTubeを開く</a>${r.x ? `<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(xUrl(r.x))}">Xを開く</a>` : ""}</div>
+    ${!free ? `<p class="hint">${esc(mgrName(r.mgr))}さんが担当しています。メモは書けます。</p>` : auto ? `<h3>担当</h3><p class="hint">本人登録が済んだので、段階は自動で変わります。</p>${mine ? "" : `<button class="btn main" data-claim>自分の担当にする</button>`}`
+      : `<h3>段階を変える</h3><div class="bs">${MANUAL.map((k) => `<button class="btn ${r.mgr && r.stage === k ? "on" : ""}" data-stage="${k}">${NAMES[k]}</button>`).join("")}</div><p class="hint">${!r.mgr || (r.expired && !mine && !me.admin) ? "押すと、自分の担当になります。" : "声かけ中・返事ありのまま14日動きがないと、ほかのマネージャーも担当にできます。"}</p>`}
+    ${me.admin ? `<h3>担当を付け替える（運営）</h3><select class="in" id="as" aria-label="担当を付け替える"><option value="">選んでください</option>${DATA.managers.filter((m) => m.active && m.email !== r.mgr).map((m) => `<option value="${esc(m.email)}">${esc(m.name)}</option>`).join("")}</select>` : ""}
+    ${r.mgr && (mine || me.admin) ? `<p><button class="btn" data-release>担当を外す</button></p>` : ""}
+    <h3>メモ</h3><textarea class="in" id="nb" maxlength="1000" aria-label="メモ" placeholder="例：Xで声をかけた。返事を待っている。">${esc(draft)}</textarea><p><button class="btn main" data-addnote>メモを残す</button></p><div id="notes"><p class="hint">読み込み中…</p></div>`;
+  if (!$("#dlg").open) $("#dlg").showModal();
+  $("#dlg").append($("#toast"));
+  try { const ns = await call("scout_notes_of", { p_channel: id }); if (openId !== id || !$("#notes")) return;
+    $("#notes").innerHTML = ns.map((n) => `<div class="note"><small>${ymdhm(n.at)}・${esc(n.by)}</small>${esc(n.body)}</div>`).join("") || `<p class="hint">メモはまだありません。</p>`;
+  } catch (e) { if (openId === id && $("#notes")) $("#notes").innerHTML = `<p class="hint">${errText(e)}</p>`; }
+}
+function openManagers() {
+  document.body.append($("#toast"));
+  openId = null; const a = DATA.me.admin;
+  $("#dlg").innerHTML = `<div class="ttl"><h2 style="flex:1">マネージャー</h2><button class="btn" data-close>閉じる</button></div><div style="margin-top:14px">${DATA.managers.map((m) => `<div class="mg"><div>${esc(m.name)}${m.admin ? "（運営）" : ""}${m.active ? "" : "（停止中）"}${a ? `<small>${esc(m.email)}</small>` : ""}</div>${a && m.email !== DATA.me.email ? `<button class="btn" data-toggle="${esc(m.email)}">${m.active ? "停止する" : "再開する"}</button>` : ""}</div>`).join("")}</div>
+    ${a ? `<h3>マネージャーを追加する</h3><form id="mf"><input class="in" name="name" maxlength="30" required placeholder="名前" aria-label="名前"><input class="in" style="margin-top:8px" name="email" type="email" required placeholder="Googleのメールアドレス" aria-label="Googleのメールアドレス"><label class="chk"><input type="checkbox" name="admin"> 運営の権限もつける</label><button class="btn main">追加する</button></form>` : ""}`;
+  if (!$("#dlg").open) $("#dlg").showModal();
+  $("#dlg").append($("#toast"));
+}
+let busy = false;
+async function act(fn, args, msg, after) {
+  if (busy) return; busy = true;
+  try { await call(fn, args); toast(msg); await reload(); after?.(); } catch (e) { console.error(e); toast(errText(e)); } finally { busy = false; }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (e.target === $("#dlg")) return $("#dlg").close(); if (!b) return;
+  const d = b.dataset, id = openId, r = DATA?.rows.find((x) => x.id === id), again = () => openRow(id, true);
+  if (d.tab) { tab = d.tab; limit = 60; render(); scrollTo(0, 0); }
+  else if (d.id) openRow(d.id);
+  else if ("close" in d) $("#dlg").close();
+  else if (d.stage) act("scout_set", { p_channel: id, p_stage: d.stage, p_manager: DATA.me.admin && r.mgr && DATA.managers.find((m) => m.email === r.mgr)?.active ? r.mgr : null }, `「${NAMES[d.stage]}」にしました`, again); // 運営がほかの人の段階を変えても、担当は変えない
+  else if ("claim" in d) act("scout_set", { p_channel: id }, "自分の担当にしました", again);
+  else if ("release" in d) { if (confirm("担当を外しますか？")) act("scout_release", { p_channel: id }, "担当を外しました", again); }
+  else if ("addnote" in d) { const v = $("#nb").value.trim(); if (!v) return toast(ERR.empty); act("scout_note_add", { p_channel: id, p_body: v }, "メモを残しました", () => openRow(id)); }
+  else if (d.toggle) { const m = DATA.managers.find((x) => x.email === d.toggle); if (!m.active || confirm(`${m.name}さんを停止しますか？`)) act("scout_manager_save", { p_email: m.email, p_name: m.name, p_active: !m.active, p_admin: m.admin }, m.active ? "停止しました" : "再開しました", openManagers); }
+  else if (b.id === "more") { limit += 100; render(); }
+  else if (b.id === "bMgr") openManagers();
+  else if (b.id === "bOut") sb?.auth.signOut().then(() => location.reload());
+});
+$("#dlg").addEventListener("close", () => { openId = null; document.body.append($("#toast")); });
+document.addEventListener("change", (e) => { const id = openId;
+  if (e.target.id === "as" && e.target.value) act("scout_set", { p_channel: id, p_manager: e.target.value, ...(DATA.rows.find((x) => x.id === id).mgr ? {} : { p_stage: "cand" }) }, "担当を付け替えました", () => openRow(id, true));
+  if (["fm", "so"].includes(e.target.id)) { limit = 60; render(); } });
+$("#q").addEventListener("input", () => { limit = 60; render(); });
+document.addEventListener("submit", (e) => { if (e.target.id !== "mf") return; e.preventDefault(); const f = e.target.elements, em = f.email.value.trim().toLowerCase();
+  if (DATA.managers.some((m) => m.email === em)) return toast("そのメールアドレスは、もう登録されています。");
+  act("scout_manager_save", { p_email: em, p_name: f.name.value.trim(), p_active: true, p_admin: f.admin.checked }, "追加しました", openManagers); });
+
+async function start() {
+  if (started) return; started = true;
+  try { await reload(); $("#gate").hidden = true; $("#app").hidden = false; }
+  catch (e) { console.error(e); started = false; $("#gate").innerHTML = `<p>${errText(e)}</p>${sb ? `<button class="btn" id="bOut">別のアカウントでログイン</button>` : ""}`; }
+}
+(async () => {
+  if (window.SCOUT_DEMO) return start();
+  try {
+    sb = supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: "vv-scout-auth", detectSessionInUrl: true, flowType: "pkce" } });
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) return start();
+    $("#gate").innerHTML = `<h2>Vぶい スカウト管理</h2><p>マネージャーに登録されているGoogleアカウントでログインしてください。</p><button class="btn main" id="login">Googleでログイン</button>`;
+    $("#login").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
+  } catch (e) { console.error(e); $("#gate").innerHTML = `<p>読み込めませんでした。通信を確かめて、もう一度開いてください。</p>`; }
+})();
+})();
+</script>
+</body>
+</html>
